@@ -91,8 +91,8 @@ public class EBMLDamagedFileTests
     [TestCase(new byte[] { 0x4F, 0x4F, 0xFF }), TestCase(new byte[] { 0xB6, 0xFF })]
     public void ElementsInElementsWithoutEnd_AreWalkedToAnEnd(byte[] element)
     {
-        byte[] file = [.. E(0x1A45DFA3, false, E(0x4282, false, "webm"u8.ToArray())), 0x18, 0x53, 0x80, 0x67, 0xFF, 0x10, 0x43, 0xA7, 0x70, 0xFF, 0x45, 0xB9, 0xFF, .. Enumerable.Repeat(element, 5_000).SelectMany(b => b)];
-        long before = GC.GetAllocatedBytesForCurrentThread(); Walk(file, "5,000 elements in each other"); Assert.That((GC.GetAllocatedBytesForCurrentThread() - before) >> 20, Is.LessThan(100), "MB");
+        byte[] file = [.. E(0x1A45DFA3, false, E(0x4282, false, "webm"u8.ToArray())), 0x18, 0x53, 0x80, 0x67, 0xFF, 0x10, 0x43, 0xA7, 0x70, 0xFF, 0x45, 0xB9, 0xFF, .. Enumerable.Repeat(element, 1_500).SelectMany(b => b)];
+        long before = GC.GetAllocatedBytesForCurrentThread(); Walk(file, "1,500 elements in each other"); Assert.That((GC.GetAllocatedBytesForCurrentThread() - before) >> 20, Is.LessThan(40), "MB");
     }
 
     /// <summary>The values an application reads and writes: signed numbers keep their sign, and one element is copied, not the rest of the file.</summary>

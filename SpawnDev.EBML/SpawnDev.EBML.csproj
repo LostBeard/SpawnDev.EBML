@@ -4,8 +4,8 @@
 		<TargetFrameworks>net10.0;net9.0;net8.0</TargetFrameworks>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
-		<Version>3.1.1</Version>
-		<PackageReleaseNotes>v3.1.1 - For files that are damaged, cut off or still being downloaded: the size an element claims is compared with what the stream has before its data is read or memory is taken for it, and InvalidDataException is thrown when it claims more; a file that ends early is read as far as it goes instead of throwing in the middle of a Find. ElementDataToBytes reads the element's own bytes wherever the stream stands (it read from the current position). "End of stream", "Invalid VINT" and the like are InvalidDataException now, they were Exception. Nothing is written to the console any more unless BaseElement.Verbose is set. The library can be trimmed and compiled ahead of time; an application registers element types of its own with EBMLParser.SetElementType. The 3.0.1 package carried DLLs of 3.0.0-rc.1 for .NET 8 and .NET 9; this one has the same code for all three.</PackageReleaseNotes>
+		<Version>3.1.2</Version>
+		<PackageReleaseNotes>v3.1.2 - Please update: a file that ends inside of an element's header, or has a damaged one, made a search go on for ever and fill the memory (3.0.1 and 3.1.1, and versions before them). Any walk through a document comes to an end now, whatever the file says: an incomplete header is an error, every element has to begin behind the one before it, and nesting has a limit. Also fixed: listing the children of an element failed with a NullReferenceException when one of them has an id the schemas do not know; signed numbers were read without their sign (ReferenceBlock, DiscardPadding); CopyTo and CopyToAsync copied from the element to the end of the file instead of the element; a number of more than 8 bytes and a text of unknown size are answered with InvalidDataException; a search inside of another one could fail with "Collection was modified".</PackageReleaseNotes>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<IsTrimmable>true</IsTrimmable>
 		<IsAotCompatible>true</IsAotCompatible>
