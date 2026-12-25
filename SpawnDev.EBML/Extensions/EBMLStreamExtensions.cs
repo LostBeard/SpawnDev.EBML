@@ -71,7 +71,7 @@ namespace SpawnDev.EBML.Extensions
         public static byte[] ReadBytes(this Stream _this, long count, bool requireCountExact = false)
         {
             var readCount = _this.GetReadableCount(count);
-            if (readCount != count && requireCountExact) throw new Exception("Not available");
+            if (readCount != count && requireCountExact) throw new InvalidDataException("Not available");
             var bytes = new byte[readCount];
             if (readCount == 0) return bytes;
             _this.Read(bytes, 0, bytes.Length);
@@ -84,7 +84,7 @@ namespace SpawnDev.EBML.Extensions
             try
             {
                 var readCount = _this.GetReadableCount(offset, count);
-                if (readCount != count && requireCountExact) throw new Exception("Not available");
+                if (readCount != count && requireCountExact) throw new InvalidDataException("Not available");
                 var bytes = new byte[readCount];
                 if (readCount == 0) return bytes;
                 _this.Read(bytes, 0, bytes.Length);
@@ -251,7 +251,7 @@ namespace SpawnDev.EBML.Extensions
                 var bytesRead = data.Read(ulongBytes, destIndex, bitIndex);
                 if (bitIndex != bytesRead)
                 {
-                    throw new Exception("End of EBML stream");
+                    throw new InvalidDataException("End of EBML stream");
                 }
             }
             var ret = BigEndian.ToUInt64(ulongBytes);
@@ -275,7 +275,7 @@ namespace SpawnDev.EBML.Extensions
                 var bytesRead = await data.ReadAsync(ulongBytes, destIndex, bitIndex, cancellationToken);
                 if (bitIndex != bytesRead)
                 {
-                    throw new Exception("End of EBML stream");
+                    throw new InvalidDataException("End of EBML stream");
                 }
             }
             var ret = BigEndian.ToUInt64(ulongBytes);
@@ -321,14 +321,14 @@ namespace SpawnDev.EBML.Extensions
             bool vintDataAllOnes = false;
             var firstByte = data.ReadByteOrThrow();
             var bitIndex = GetFirstSetBitIndex(firstByte, out var leftover);
-            if (bitIndex < 0) throw new Exception("Invalid VINT");
+            if (bitIndex < 0) throw new InvalidDataException("Invalid VINT");
             var ulongBytes = new byte[8];
             var destIndex = 8 - bitIndex;
             ulongBytes[destIndex - 1] = leftover;
             if (bitIndex > 0)
             {
                 var bytesRead = data.Read(ulongBytes, destIndex, bitIndex);
-                if (bytesRead != bitIndex) throw new Exception("End of stream");
+                if (bytesRead != bitIndex) throw new InvalidDataException("End of stream");
             }
             var ret = BigEndian.ToUInt64(ulongBytes);
             vintDataAllOnes = EBMLConverter.IsUnknownSizeVINT(ret, bitIndex + 1);
@@ -339,14 +339,14 @@ namespace SpawnDev.EBML.Extensions
             bool vintDataAllOnes = false;
             var firstByte = await data.ReadByteOrThrowAsync(cancellationToken);
             var bitIndex = GetFirstSetBitIndex(firstByte, out var leftover);
-            if (bitIndex < 0) throw new Exception("Invalid VINT");
+            if (bitIndex < 0) throw new InvalidDataException("Invalid VINT");
             var ulongBytes = new byte[8];
             var destIndex = 8 - bitIndex;
             ulongBytes[destIndex - 1] = leftover;
             if (bitIndex > 0)
             {
                 var bytesRead = await data.ReadAsync(ulongBytes, destIndex, bitIndex, cancellationToken);
-                if (bytesRead != bitIndex) throw new Exception("End of stream");
+                if (bytesRead != bitIndex) throw new InvalidDataException("End of stream");
             }
             var ret = BigEndian.ToUInt64(ulongBytes);
             vintDataAllOnes = EBMLConverter.IsUnknownSizeVINT(ret, bitIndex + 1);
@@ -359,7 +359,7 @@ namespace SpawnDev.EBML.Extensions
             if (size > 0)
             {
                 var cnt = stream.Read(bytes, destIndex, size);
-                if (cnt != size) throw new Exception("Not enough data");
+                if (cnt != size) throw new InvalidDataException("Not enough data");
             }
             return BigEndian.ToUInt64(bytes);
         }
@@ -370,7 +370,7 @@ namespace SpawnDev.EBML.Extensions
             if (size > 0)
             {
                 var cnt = stream.Read(bytes, destIndex, size);
-                if (cnt != size) throw new Exception("Not enough data");
+                if (cnt != size) throw new InvalidDataException("Not enough data");
             }
             return BigEndian.ToInt64(bytes);
         }

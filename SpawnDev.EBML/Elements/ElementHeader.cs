@@ -122,12 +122,12 @@ namespace SpawnDev.EBML.Extensions
 #else
             var start = data.Position;
             var chunkSize = Math.Min(data.Length - start, 12);
-            if (chunkSize < 2) throw new Exception("End of stream");
+            if (chunkSize < 2) throw new InvalidDataException("End of stream");
             var chunk = new byte[chunkSize];
             var bytesRead = data.Read(chunk, 0, (int)chunkSize);
-            if (bytesRead != chunkSize) throw new Exception("End of stream");
+            if (bytesRead != chunkSize) throw new InvalidDataException("End of stream");
             var headerSize = EBMLConverter.ReadElementHeader(chunk, out var id, out var size, out var sizeLength);
-            if (bytesRead == 0) throw new Exception("Invalid data");
+            if (bytesRead == 0) throw new InvalidDataException("Invalid data");
             data.Position = start + headerSize;
 #endif
             return new ElementHeader(id, size, (int)sizeLength);
@@ -150,12 +150,12 @@ namespace SpawnDev.EBML.Extensions
 #else
             var start = data.Position;
             var chunkSize = Math.Min(data.Length - start, 12);
-            if (chunkSize < 2) throw new Exception("End of stream");
+            if (chunkSize < 2) throw new InvalidDataException("End of stream");
             var chunk = new byte[chunkSize];
             var bytesRead = await data.ReadAsync(chunk, 0, (int)chunkSize, cancellationToken);
-            if (bytesRead != chunkSize) throw new Exception("End of stream");
+            if (bytesRead != chunkSize) throw new InvalidDataException("End of stream");
             var headerSize = EBMLConverter.ReadElementHeader(chunk, out var id, out var size, out var sizeLength);
-            if (bytesRead == 0) throw new Exception("Invalid data");
+            if (bytesRead == 0) throw new InvalidDataException("Invalid data");
             data.Position = start + headerSize;
 #endif
             return new ElementHeader(id, size, (int)sizeLength);

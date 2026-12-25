@@ -1,4 +1,5 @@
-﻿using SpawnDev.EBML.Elements;
+﻿using System.Diagnostics.CodeAnalysis;
+using SpawnDev.EBML.Elements;
 using SpawnDev.EBML.ElementTypes;
 using SpawnDev.EBML.Engines;
 using SpawnDev.EBML.Extensions;
@@ -70,7 +71,7 @@ namespace SpawnDev.EBML.Schemas
                     { nameof(Cluster), typeof(Cluster) },
                 };
                 DocumentElementTypes.Add("matroska", matroska);
-                DocumentElementTypes.Add("webm", matroska);
+                DocumentElementTypes.Add("webm", new Dictionary<string, Type>(matroska));
             }
         }
         public static ulong EBMLId { get; } = 0x1A45DFA3;
@@ -185,6 +186,17 @@ namespace SpawnDev.EBML.Schemas
         /// <param name="elementName"></param>
         /// <param name="docType"></param>
         /// <returns></returns>
+        [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
+        // the types this library registers itself; an application's own come through SetElementType, which keeps their constructors
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(EBMLHeader))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(CRC32Element))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(VoidElement))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(Block))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(SimpleBlock))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(Segment))]
+        [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(Cluster))]
+        [UnconditionalSuppressMessage("Trimming", "IL2068", Justification = "What DocumentElementTypes holds keeps its constructors: see above")]
+        [UnconditionalSuppressMessage("Trimming", "IL2073", Justification = "What DocumentElementTypes holds keeps its constructors: see above")]
         public Type GetElementType(string elementType, string elementName, string docType)
         {
             if (!string.IsNullOrEmpty(elementName))
@@ -211,7 +223,18 @@ namespace SpawnDev.EBML.Schemas
                 default: return typeof(UnknownElement);
             }
         }
+        /// <summary>
+        /// The Element types to use by DocType and element name. An application that is published trimmed adds its own with <see cref="SetElementType"/>, or their constructors may be missing.
+        /// </summary>
         public Dictionary<string, Dictionary<string, Type>> DocumentElementTypes = new Dictionary<string, Dictionary<string, Type>>();
+        /// <summary>
+        /// Uses <typeparamref name="TElement"/> for the elements named <paramref name="elementName"/> in documents of <paramref name="docType"/>
+        /// </summary>
+        public void SetElementType<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(string docType, string elementName) where TElement : BaseElement
+        {
+            if (!DocumentElementTypes.TryGetValue(docType, out var types)) DocumentElementTypes[docType] = types = new Dictionary<string, Type>();
+            types[elementName] = typeof(TElement);
+        }
         /// <summary>
         /// Returns a list of valid schema elements for a specified DocType
         /// </summary>
@@ -345,7 +368,7 @@ namespace SpawnDev.EBML.Schemas
         /// <summary>
         /// Register a document engine that can handle document events and provide additional tools for a document
         /// </summary>
-        public void RegisterDocumentEngine(Type engineType)
+        public void RegisterDocumentEngine([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type engineType)
         {
             var ebmlDocumentParserInfo = new EngineInfo(engineType);
             _EBMLDocumentEngines.Add(ebmlDocumentParserInfo);
@@ -353,7 +376,7 @@ namespace SpawnDev.EBML.Schemas
         /// <summary>
         /// Register a document engine that can handle document events and provide additional tools for a document
         /// </summary>
-        public void RegisterDocumentEngine<TEBMLDocumentEngine>() where TEBMLDocumentEngine : DocumentEngine
+        public void RegisterDocumentEngine<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TEBMLDocumentEngine>() where TEBMLDocumentEngine : DocumentEngine
         {
             var ebmlDocumentParserInfo = new EngineInfo(typeof(TEBMLDocumentEngine));
             _EBMLDocumentEngines.Add(ebmlDocumentParserInfo);
@@ -361,7 +384,7 @@ namespace SpawnDev.EBML.Schemas
         /// <summary>
         /// Register a document engine that can handle document events and provide additional tools for a document
         /// </summary>
-        public void RegisterDocumentEngine<TEBMLDocumentEngine>(Func<EBMLDocument, DocumentEngine> factory) where TEBMLDocumentEngine : DocumentEngine
+        public void RegisterDocumentEngine<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TEBMLDocumentEngine>(Func<EBMLDocument, DocumentEngine> factory) where TEBMLDocumentEngine : DocumentEngine
         {
             var ebmlDocumentParserInfo = new EngineInfo(typeof(TEBMLDocumentEngine), factory);
             _EBMLDocumentEngines.Add(ebmlDocumentParserInfo);
@@ -369,7 +392,7 @@ namespace SpawnDev.EBML.Schemas
         /// <summary>
         /// Register a document engine that can handle document events and provide additional tools for a document
         /// </summary>
-        public void RegisterDocumentEngine(Type engineType, Func<EBMLDocument, DocumentEngine> factory)
+        public void RegisterDocumentEngine([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type engineType, Func<EBMLDocument, DocumentEngine> factory)
         {
             var ebmlDocumentParserInfo = new EngineInfo(engineType, factory);
             _EBMLDocumentEngines.Add(ebmlDocumentParserInfo);

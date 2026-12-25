@@ -1,4 +1,5 @@
-﻿using SpawnDev.EBML.Crc32;
+﻿using System.Diagnostics.CodeAnalysis;
+using SpawnDev.EBML.Crc32;
 using SpawnDev.EBML.Extensions;
 using SpawnDev.EBML.Schemas;
 using SpawnDev.PatchStreams;
@@ -46,7 +47,7 @@ namespace SpawnDev.EBML.Elements
         /// </summary>
         /// <typeparam name="TElement">Element type to return</typeparam>
         /// <returns></returns>
-        public TElement As<TElement>() where TElement : BaseElement
+        public TElement As<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>() where TElement : BaseElement
         {
             if (this is TElement element) return (TElement)element;
             var ret = (TElement)Activator.CreateInstance(typeof(TElement), Document, Info)!;
@@ -235,7 +236,7 @@ namespace SpawnDev.EBML.Elements
             Document = document;
             Info = element;
         }
-        public static bool Verbose { get; set; } = true;
+        public static bool Verbose { get; set; } = false;
         /// <summary>
         /// Constructor for derived classes
         /// </summary>
@@ -308,9 +309,9 @@ namespace SpawnDev.EBML.Elements
         /// <param name="newDataSize">The number of bytes added or removed from this element's data. May be 0, but this needs to be called if the element's data has changed</param>
         protected internal virtual void DataChanged(BaseElement changedElement, long newDataSize)
         {
-            Console.WriteLine($">>> DataChanged: {InstancePath}");
+            if (Verbose) Console.WriteLine($">>> DataChanged: {InstancePath}");
             Document.DataChanged(changedElement, newDataSize);
-            Console.WriteLine($"<<< DataChanged: {InstancePath}");
+            if (Verbose) Console.WriteLine($"<<< DataChanged: {InstancePath}");
         }
         /// <summary>
         /// Returns the DocType
@@ -320,28 +321,43 @@ namespace SpawnDev.EBML.Elements
         /// Returns the entire element, header and data, as a PatchStream
         /// </summary>
         /// <returns></returns>
+        /// <exception cref="InvalidDataException">The element names more bytes than the stream has</exception>
         public PatchStream ElementToSlice()
         {
+            ThrowIfBeyondStream();
             return Stream.Slice(Offset, TotalSize);
         }
         /// <summary>
         /// Returns the element's data as a byte array. The header is not included.<br/>
         /// </summary>
         /// <returns></returns>
-        /// <exception cref="Exception"></exception>
+        /// <exception cref="InvalidDataException">The element names more bytes than the stream has, or more than an array can hold</exception>
         public byte[] ElementDataToBytes()
         {
+            ThrowIfBeyondStream();
+            if (DataSize > Array.MaxLength) throw new InvalidDataException($"{InstancePath}: {DataSize} bytes are too many for an array. {nameof(ElementToDataSlice)} reads them as a stream.");
             var bytes = new byte[DataSize];
-            var bytesRead = Stream.Read(bytes, 0, bytes.Length);
-            if (bytesRead != DataSize) throw new Exception("Failed to read data");
+            Stream.Position = DataOffset;
+            if (Stream.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false) != bytes.Length) throw new InvalidDataException($"{InstancePath}: the stream ended before the element's {DataSize} bytes.");
             return bytes;
+        }
+        /// <summary>
+        /// The size of an element is what its header says, and a damaged or cut off file can say anything. Reading its data starts here, before any memory is taken.
+        /// </summary>
+        /// <exception cref="InvalidDataException">The element names more bytes than the stream has</exception>
+        protected void ThrowIfBeyondStream()
+        {
+            long left = Math.Max(0, Stream.Length - DataOffset);
+            if (DataSize < 0 || DataSize > left) throw new InvalidDataException($"{InstancePath}: its header names {DataSize} bytes, and the stream has {left} more.");
         }
         /// <summary>
         /// Returns the element data as a PatchStream
         /// </summary>
         /// <returns></returns>
+        /// <exception cref="InvalidDataException">The element names more bytes than the stream has</exception>
         public PatchStream ElementToDataSlice()
         {
+            ThrowIfBeyondStream();
             return Stream.Slice(DataOffset, DataSize);
         }
         /// <summary>
@@ -431,7 +447,7 @@ namespace SpawnDev.EBML.Elements
                 }
             }
             ThrowIfCannotEditData();
-            Console.WriteLine($"ReplaceData: {InstancePath}");
+            if (Verbose) Console.WriteLine($"ReplaceData: {InstancePath}");
             Stream.Position = DataOffset;
             Stream.Insert(replacementData, DataSize);
             DataChanged(this, replacementData.Length);

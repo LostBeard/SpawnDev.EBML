@@ -13,7 +13,7 @@ namespace SpawnDev.EBML.ElementTypes
         {
             var data = Data;
             var ret = data.Length == 0 ? "0x00000000" : "0x" + Convert.ToHexString(data);
-            Console.WriteLine($"DataToDataString: {ret}");
+            if (Verbose) Console.WriteLine($"DataToDataString: {ret}");
             return ret;
         }
         /// <summary>
@@ -24,16 +24,13 @@ namespace SpawnDev.EBML.ElementTypes
         {
             get
             {
-                var hash = new byte[DataSize];
-                Stream.Position = DataOffset;
-                _ = Stream.Read(hash);
-                return hash;
+                return ElementDataToBytes();
             }
             set
             {
-                Console.WriteLine($">> Data._set: {InstancePath}");
+                if (Verbose) Console.WriteLine($">> Data._set: {InstancePath}");
                 ReplaceData(value);
-                Console.WriteLine($"<< Data._set: {InstancePath}");
+                if (Verbose) Console.WriteLine($"<< Data._set: {InstancePath}");
             }
         }
         /// <summary>
@@ -49,7 +46,7 @@ namespace SpawnDev.EBML.ElementTypes
             using var stream = new PatchStream(dataToCRC);
             var hash = CRC.ComputeHash(stream);
             var ret = "0x" + Convert.ToHexString(hash);
-            Console.WriteLine($"CalculateCRC: {ret}");
+            if (Verbose) Console.WriteLine($"CalculateCRC: {ret}");
             return hash;
         }
         /// <summary>
@@ -73,7 +70,7 @@ namespace SpawnDev.EBML.ElementTypes
             var currentCRC = Data;
             var hashStrOld = "0x" + Convert.ToHexString(currentCRC);
             var hashStrNew = "0x" + Convert.ToHexString(crc);
-            Console.WriteLine($"VerifyCRC: current {hashStrOld} calculated: {hashStrNew}");
+            if (Verbose) Console.WriteLine($"VerifyCRC: current {hashStrOld} calculated: {hashStrNew}");
             return currentCRC.SequenceEqual(crc);
         }
         /// <summary>

@@ -13,7 +13,7 @@ namespace SpawnDev.EBML.Schemas
 {
     public partial class EBMLParser
     {
-        static bool Verbose = true;
+        static bool Verbose => BaseElement.Verbose;
         class Ele
         {
 
@@ -193,7 +193,7 @@ namespace SpawnDev.EBML.Schemas
                     {
                         // we can only skip this if it does not match our filter (and size is know, checked earlier)
                         // or is not a master element
-                        stream.Position = dataPosition + (long)size!.Value;
+                        stream.Position = maxDataSize < streamBytesLeft ? dataPosition + maxDataSize : stream.Length;      // a file that was cut off names more than it has
                         if (elementIsMaster)
                         {
                             if (Verbose) Console.WriteLine($"*** Skipping: {elementInstancePath}");
@@ -232,7 +232,7 @@ namespace SpawnDev.EBML.Schemas
                             //endedIteratedMaster.MasterCacheItem.Complete = true;
                             // size of ending master element is master element stream.Position - master.DataOffset
                             var calculatedSize = stream.Position - endedIteratedMaster.DataOffset;
-                            Console.WriteLine($"calculatedSize: {calculatedSize} declared: {endedIteratedMaster.MaxDataSize}");
+                            if (Verbose) Console.WriteLine($"calculatedSize: {calculatedSize} declared: {endedIteratedMaster.MaxDataSize}");
                             if (endedIteratedMaster.UnknownSize)
                             {
                                 endedIteratedMaster.MaxDataSize = calculatedSize;

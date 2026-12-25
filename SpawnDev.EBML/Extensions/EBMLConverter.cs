@@ -330,7 +330,7 @@ namespace SpawnDev.EBML.Extensions
         {
             var firstByte = data[position];
             var bitIndex = GetFirstSetBitIndex(firstByte);
-            if (bitIndex < 0) throw new Exception("Invalid data");
+            if (bitIndex < 0) throw new InvalidDataException("Invalid data");
             var ulongBytes = new byte[8];
             var destIndex = 8 - bitIndex;
             ulongBytes[destIndex - 1] = firstByte;
@@ -357,7 +357,7 @@ namespace SpawnDev.EBML.Extensions
         {
             var firstByte = data[index];
             var bitIndex = GetFirstSetBitIndex(firstByte, out var leftover);
-            if (bitIndex < 0) throw new Exception("Invalid data");
+            if (bitIndex < 0) throw new InvalidDataException("Invalid data");
             var ulongBytes = new byte[8];
             var destIndex = 8 - bitIndex;
             ulongBytes[destIndex - 1] = leftover;

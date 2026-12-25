@@ -1,4 +1,5 @@
-﻿using SpawnDev.EBML.ElementTypes;
+﻿using System.Diagnostics.CodeAnalysis;
+using SpawnDev.EBML.ElementTypes;
 using SpawnDev.EBML.Extensions;
 using SpawnDev.EBML.Schemas;
 using SpawnDev.PatchStreams;
@@ -308,7 +309,7 @@ namespace SpawnDev.EBML.Elements
         /// <param name="destination"></param>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public TElement Add<TElement>(int destination = -1) where TElement : BaseElement
+        public TElement Add<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(int destination = -1) where TElement : BaseElement
         {
             var elementNameFromType = EBMLParser.GetElementNameFromType<TElement>();
             if (elementNameFromType == null) throw new Exception($"Could not determine element name from type: {typeof(TElement).Name}");
@@ -363,7 +364,7 @@ namespace SpawnDev.EBML.Elements
         /// <param name="destination"></param>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public TElement Add<TElement>(string name, int destination = -1) where TElement : BaseElement
+        public TElement Add<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(string name, int destination = -1) where TElement : BaseElement
         {
             // here, index in name is ignored
             if (name.Contains('/'))
@@ -533,27 +534,27 @@ namespace SpawnDev.EBML.Elements
         /// <typeparam name="TElement"></typeparam>
         /// <param name="path"></param>
         /// <returns></returns>
-        public TElement? First<TElement>(string path) where TElement : BaseElement => Find<TElement>(path).FirstOrDefault();
+        public TElement? First<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(string path) where TElement : BaseElement => Find<TElement>(path).FirstOrDefault();
         /// <summary>
         /// Search this element's children for elements with the name determined by the TElement type
         /// </summary>
         /// <typeparam name="TElement"></typeparam>
         /// <returns></returns>
         /// <exception cref="Exception"></exception>
-        public TElement? First<TElement>() where TElement : BaseElement
+        public TElement? First<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>() where TElement : BaseElement
         {
             var elementNameFromType = EBMLParser.GetElementNameFromType<TElement>();
             if (elementNameFromType == null) throw new Exception($"Could not determine element name from type: {typeof(TElement).Name}");
             return First<TElement>(elementNameFromType);
         }
         public IEnumerable<BaseElement> Find(string path = "") => Find<BaseElement>(path);
-        public IEnumerable<TElement> Find<TElement>() where TElement : BaseElement
+        public IEnumerable<TElement> Find<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>() where TElement : BaseElement
         {
             var elementNameFromType = EBMLParser.GetElementNameFromType<TElement>();
             if (elementNameFromType == null) throw new Exception($"Could not determine element name from type: {typeof(TElement).Name}");
             return Find<TElement>(elementNameFromType);
         }
-        public IEnumerable<TElement> Find<TElement>(string path) where TElement : BaseElement
+        public IEnumerable<TElement> Find<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(string path) where TElement : BaseElement
         {
             return FindInfo(path).Select(elementSource =>
             {
@@ -582,13 +583,13 @@ namespace SpawnDev.EBML.Elements
         // Async Find
         public IAsyncEnumerable<BaseElement> FindAsync(CancellationToken cancellationToken) => FindAsync<BaseElement>("", cancellationToken);
         public IAsyncEnumerable<BaseElement> FindAsync(string path, CancellationToken cancellationToken) => FindAsync<BaseElement>(path, cancellationToken);
-        public IAsyncEnumerable<TElement> FindAsync<TElement>(CancellationToken cancellationToken) where TElement : BaseElement
+        public IAsyncEnumerable<TElement> FindAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(CancellationToken cancellationToken) where TElement : BaseElement
         {
             var elementNameFromType = EBMLParser.GetElementNameFromType<TElement>();
             if (elementNameFromType == null) throw new Exception($"Could not determine element name from type: {typeof(TElement).Name}");
             return FindAsync<TElement>(elementNameFromType, cancellationToken);
         }
-        public async IAsyncEnumerable<TElement> FindAsync<TElement>(string path, CancellationToken cancellationToken) where TElement : BaseElement
+        public async IAsyncEnumerable<TElement> FindAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TElement>(string path, CancellationToken cancellationToken) where TElement : BaseElement
         {
             var iterator = FindInfoAsync(path, cancellationToken);
             await foreach (var elementSource in iterator)

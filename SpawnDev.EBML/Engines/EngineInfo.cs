@@ -1,4 +1,5 @@
-﻿namespace SpawnDev.EBML.Engines
+﻿using System.Diagnostics.CodeAnalysis;
+namespace SpawnDev.EBML.Engines
 {
     /// <summary>
     /// Information about a document engine
@@ -8,6 +9,7 @@
         /// <summary>
         /// Engine Type
         /// </summary>
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
         public Type EngineType { get; private set; }
         /// <summary>
         /// Engine factory that will be called when the engine is being attached to a new Document
@@ -18,7 +20,7 @@
         /// </summary>
         /// <param name="type"></param>
         /// <param name="factory"></param>
-        public EngineInfo(Type type, Func<EBMLDocument, DocumentEngine>? factory = null)
+        public EngineInfo([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type, Func<EBMLDocument, DocumentEngine>? factory = null)
         {
             EngineType = type;
             Factory = factory;

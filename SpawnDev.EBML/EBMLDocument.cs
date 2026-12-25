@@ -81,7 +81,7 @@ namespace SpawnDev.EBML
             {
                 CreateDocument(docType);
             }
-            Console.WriteLine($"DocType: {DocType}");
+            if (Verbose) Console.WriteLine($"DocType: {DocType}");
         }
         /// <summary>
         /// The original, LIVE PatchStream backing this document. Unlike Info.Stream
@@ -116,7 +116,7 @@ namespace SpawnDev.EBML
             Stream.OnChanged += _Stream_OnChanged;
             Stream.OnRestorePointsChanged += _Stream_OnRestorePointsChanged;
             FindInfo("/EBML/DocTpe").FirstOrDefault();
-            Console.WriteLine($"DocType: {DocType}");
+            if (Verbose) Console.WriteLine($"DocType: {DocType}");
         }
         private void _Stream_OnChanged(PatchStream sender, IEnumerable<Patch> overwrittenPatches, IEnumerable<ByteRange> affectedRegions)
         {
@@ -310,8 +310,8 @@ namespace SpawnDev.EBML
         public bool DocumentEnginesRunning { get; private set; } = false;
         int unhandledChanges = 0;
         List<BaseElement> ChangeEventBackLog = new List<BaseElement>();
-        public bool VerboseEngines { get; set; } = true;
-        public bool VerboseStream { get; set; } = true;
+        public bool VerboseEngines { get; set; } = false;
+        public bool VerboseStream { get; set; } = false;
         /// <summary>
         /// Run the document engines.<br/>
         /// If the document has not changed, the engines will not run unless forceRun == true
@@ -688,7 +688,7 @@ namespace SpawnDev.EBML
                     {
                         // we can only skip this if it does not match our filter (and size is know, checked earlier)
                         // or is not a master element
-                        stream.Position = dataPosition + (long)size!.Value;
+                        stream.Position = maxDataSize < streamBytesLeft ? dataPosition + maxDataSize : stream.Length;      // a file that was cut off names more than it has
                         if (elementIsMaster)
                         {
                             if (Verbose) Console.WriteLine($"*** Skipping: {elementInstancePath}");
@@ -727,7 +727,7 @@ namespace SpawnDev.EBML
                             endedIteratedMaster.MasterCacheItem.Complete = true;
                             // size of ending master element is master element stream.Position - master.DataOffset
                             var calculatedSize = stream.Position - endedIteratedMaster.DataOffset;
-                            Console.WriteLine($"calculatedSize: {calculatedSize} declared: {endedIteratedMaster.MaxDataSize}");
+                            if (Verbose) Console.WriteLine($"calculatedSize: {calculatedSize} declared: {endedIteratedMaster.MaxDataSize}");
                             if (endedIteratedMaster.UnknownSize)
                             {
                                 endedIteratedMaster.MaxDataSize = calculatedSize;

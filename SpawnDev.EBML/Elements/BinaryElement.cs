@@ -11,7 +11,8 @@ namespace SpawnDev.EBML.Elements
         {
             var chunkSize = DataSize <= 8 ? DataSize : 8;
             var chunk = new byte[chunkSize];
-            _ = Stream.Read(chunk);
+            Stream.Position = DataOffset;
+            chunk = chunk[..Stream.ReadAtLeast(chunk, chunk.Length, throwOnEndOfStream: false)];      // to look at a damaged element is no error
             return DataSize <= 8 ? "0x" + Convert.ToHexString(chunk) : "0x" + Convert.ToHexString(chunk) + "...";
         }
         /// <summary>
