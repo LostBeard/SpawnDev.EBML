@@ -56,9 +56,13 @@ namespace SpawnDev.EBML.Schemas
                 var parent = stack.Last();
                 //parent.MasterCacheItem = masterCacheItem;
                 //IteratedElementInfo? targetParent = filterParentInstancePath == parent.InstancePath ? parent : null;
+                long before = -1;
                 while (stream.CanRead && stream.Position < endPos)
                 {
                     var elementOffset = stream.Position;
+                    // Every element begins behind the one before it. Whatever a file says, a walk that stands still, or lies deeper than any real one, ends here.
+                    if (elementOffset <= before || stack.Count > EBMLParser.MaxDepth) yield break;
+                    before = elementOffset;
                     ulong id;
                     ulong? size;
                     try
@@ -132,7 +136,7 @@ namespace SpawnDev.EBML.Schemas
                     if (Verbose) Console.WriteLine($"{new string(' ', 2 * elementDepth + 1)} {elementIndex} {elementOffset} {maxDataSize} {elementName} {iteratedInfo.InstancePath}");
                     if (iteratedInfo.InstancePath == "/EBML,0/DocType,0")
                     {
-                        var dt = stream.ReadEBMLStringASCII((int)size!.Value);
+                        var dt = stream.ReadEBMLStringASCII((int)Math.Min(Math.Min(maxDataSize, streamBytesLeft), 256));      // a name: whatever the size says, no more than that
                         if (!string.IsNullOrEmpty(dt) && dt != docType)
                         {
                             docType = dt;

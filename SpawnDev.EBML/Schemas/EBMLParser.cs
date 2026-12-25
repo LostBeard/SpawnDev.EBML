@@ -74,6 +74,8 @@ namespace SpawnDev.EBML.Schemas
                 DocumentElementTypes.Add("webm", new Dictionary<string, Type>(matroska));
             }
         }
+        /// <summary>A walk through a document goes no deeper than this. Matroska needs less than ten; elements that may lie in themselves would let a damaged file nest without end.</summary>
+        internal const int MaxDepth = 64;
         public static ulong EBMLId { get; } = 0x1A45DFA3;
         public bool IsEBML(Stream stream)
         {
@@ -197,7 +199,7 @@ namespace SpawnDev.EBML.Schemas
         [DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(Cluster))]
         [UnconditionalSuppressMessage("Trimming", "IL2068", Justification = "What DocumentElementTypes holds keeps its constructors: see above")]
         [UnconditionalSuppressMessage("Trimming", "IL2073", Justification = "What DocumentElementTypes holds keeps its constructors: see above")]
-        public Type GetElementType(string elementType, string elementName, string docType)
+        public Type GetElementType(string? elementType, string? elementName, string? docType)
         {
             if (!string.IsNullOrEmpty(elementName))
             {

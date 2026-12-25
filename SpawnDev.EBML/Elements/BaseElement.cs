@@ -366,8 +366,8 @@ namespace SpawnDev.EBML.Elements
         /// <param name="stream"></param>
         public virtual void CopyTo(Stream stream)
         {
-            Stream.Position = Offset;
-            Stream.CopyTo(stream, (int)TotalSize);
+            using var element = ElementToSlice();      // the second parameter of Stream.CopyTo is the size of its buffer, and not how much to copy
+            element.CopyTo(stream);
         }
         /// <summary>
         /// Copies the entire element to the specified stream
@@ -377,8 +377,8 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public virtual async Task CopyToAsync(Stream stream, CancellationToken cancellationToken)
         {
-            Stream.Position = Offset;
-            await Stream.CopyToAsync(stream, (int)TotalSize, cancellationToken);
+            using var element = ElementToSlice();
+            await element.CopyToAsync(stream, cancellationToken);
         }
         /// <summary>
         /// Replace this element's data with the specified stream

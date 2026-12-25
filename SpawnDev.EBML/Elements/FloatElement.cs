@@ -24,7 +24,7 @@ namespace SpawnDev.EBML.Elements
             get
             {
                 Stream.Position = DataOffset;
-                return Stream.ReadEBMLFloat((int)DataSize);
+                return Stream.ReadEBMLFloat((int)Math.Min(DataSize, int.MaxValue));
             }
             set
             {

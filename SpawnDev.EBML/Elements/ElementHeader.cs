@@ -127,7 +127,8 @@ namespace SpawnDev.EBML.Extensions
             var bytesRead = data.Read(chunk, 0, (int)chunkSize);
             if (bytesRead != chunkSize) throw new InvalidDataException("End of stream");
             var headerSize = EBMLConverter.ReadElementHeader(chunk, out var id, out var size, out var sizeLength);
-            if (bytesRead == 0) throw new InvalidDataException("Invalid data");
+            // 0: no header is there, or only the beginning of one. Without this the position would stay, and whoever walks the elements would find the same one for ever.
+            if (headerSize <= 0) { data.Position = start; throw new InvalidDataException("The stream ends inside of an element's header, or there is none."); }
             data.Position = start + headerSize;
 #endif
             return new ElementHeader(id, size, (int)sizeLength);
@@ -155,7 +156,8 @@ namespace SpawnDev.EBML.Extensions
             var bytesRead = await data.ReadAsync(chunk, 0, (int)chunkSize, cancellationToken);
             if (bytesRead != chunkSize) throw new InvalidDataException("End of stream");
             var headerSize = EBMLConverter.ReadElementHeader(chunk, out var id, out var size, out var sizeLength);
-            if (bytesRead == 0) throw new InvalidDataException("Invalid data");
+            // 0: no header is there, or only the beginning of one. Without this the position would stay, and whoever walks the elements would find the same one for ever.
+            if (headerSize <= 0) { data.Position = start; throw new InvalidDataException("The stream ends inside of an element's header, or there is none."); }
             data.Position = start + headerSize;
 #endif
             return new ElementHeader(id, size, (int)sizeLength);

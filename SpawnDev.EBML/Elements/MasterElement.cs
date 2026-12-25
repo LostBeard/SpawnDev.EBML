@@ -562,7 +562,7 @@ namespace SpawnDev.EBML.Elements
                 if (typeof(TElement) == typeof(BaseElement))
                 {
                     // default type requested so we use the best default representation of the element available
-                    var type = Parser.GetElementType(elementSource.SchemaElement!.Type, elementSource.SchemaElement!.Name, DocType);
+                    var type = Parser.GetElementType(elementSource.SchemaElement?.Type, elementSource.Name, DocType);
                     element = (TElement)Activator.CreateInstance(type, Document, elementSource)!;
                 }
                 else

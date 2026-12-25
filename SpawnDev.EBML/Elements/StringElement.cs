@@ -25,8 +25,8 @@ namespace SpawnDev.EBML.Elements
         {
             get
             {
-                Stream.Position = DataOffset;
-                return IsUTF8 ? Stream.ReadEBMLStringUTF8((int)Size!.Value) : Stream.ReadEBMLStringASCII((int)Size!.Value);
+                var bytes = ElementDataToBytes();
+                return (IsUTF8 ? System.Text.Encoding.UTF8 : System.Text.Encoding.ASCII).GetString(bytes).TrimEnd('\0');
             }
             set
             {

@@ -354,6 +354,7 @@ namespace SpawnDev.EBML.Extensions
         }
         public static ulong ReadEBMLUInt(this Stream stream, int size)
         {
+            if (size is < 0 or > 8) throw new InvalidDataException($"A number has 0 to 8 bytes, not {size}.");
             var bytes = new byte[8];
             var destIndex = 8 - size;
             if (size > 0)
@@ -365,6 +366,7 @@ namespace SpawnDev.EBML.Extensions
         }
         public static long ReadEBMLInt(this Stream stream, int size)
         {
+            if (size is < 0 or > 8) throw new InvalidDataException($"A number has 0 to 8 bytes, not {size}.");
             var bytes = new byte[8];
             var destIndex = 8 - size;
             if (size > 0)
@@ -372,7 +374,9 @@ namespace SpawnDev.EBML.Extensions
                 var cnt = stream.Read(bytes, destIndex, size);
                 if (cnt != size) throw new InvalidDataException("Not enough data");
             }
-            return BigEndian.ToInt64(bytes);
+            // two's complement in as few bytes as it needs: the first bit of what is there is the sign
+            int unused = 64 - 8 * size;
+            return size == 0 ? 0 : BigEndian.ToInt64(bytes) << unused >> unused;
         }
         public static double ReadEBMLFloat(this Stream stream, int size)
         {
