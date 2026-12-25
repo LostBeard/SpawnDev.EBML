@@ -117,6 +117,17 @@ public class EBMLDamagedFileTests
         }
     }
 
+    /// <summary>The DocType chooses the schema. One that names more bytes than its header has would take in its neighbours ("webm" and the first bytes of the Segment), and nothing behind it would be found.</summary>
+    [Test]
+    public void ADocTypeThatNamesMoreThanItsHeaderHas_IsRefused([Values(5, 6, 200, 1_000_000_000, (1L << 56) - 2)] long claims, [Values] bool unknownHeader)
+    {
+        byte[] Size(long n) => [0x01, .. BitConverter.GetBytes(n).Take(7).Reverse()]; byte[] type = [0x42, 0x82, .. Size(claims), .. "webm"u8];
+        byte[] File(byte[] docType) => [0x1A, 0x45, 0xDF, 0xA3, .. unknownHeader ? [0xFF] : Size(docType.Length), .. docType, .. E(0x18538067, false, E(0x1654AE6B, false, E(0xAE, false, E(0xD7, false, [1]))))];
+        // a header of unknown size ends where the file does: only what goes beyond that can be told
+        if (!unknownHeader || claims > 256) { long before = GC.GetAllocatedBytesForCurrentThread(); Assert.Throws<InvalidDataException>(() => Parser.ParseDocument(new MemoryStream(File(type)))); Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.LessThan(1 << 20)); }
+        var whole = Parser.ParseDocument(new MemoryStream(File(E(0x4282, false, "webm"u8.ToArray()))))!; Assert.That(whole.DocType, Is.EqualTo("webm")); Assert.That(whole.First<MasterElement>("/Segment/Tracks"), Is.Not.Null);
+    }
+
     /// <summary>An element no schema knows is no damage: a program may write its own. It is listed with the others, and its bytes can be read.</summary>
     [Test]
     public void AnElementNobodyKnows_IsListed()

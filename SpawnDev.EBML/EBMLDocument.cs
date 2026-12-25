@@ -631,7 +631,7 @@ namespace SpawnDev.EBML
                     if (Verbose) Console.WriteLine($"{new string(' ', 2 * elementDepth + 1)} {elementIndex} {elementOffset} {maxDataSize} {elementName} {iteratedInfo.InstancePath}");
                     if (iteratedInfo.InstancePath == "/EBML,0/DocType,0")
                     {
-                        var dt = stream.ReadEBMLStringASCII((int)Math.Min(Math.Min(maxDataSize, streamBytesLeft), 256));      // a name: whatever the size says, no more than that
+                        var dt = EBMLParser.ReadDocType(stream, maxDataSize, parent.UnknownSize ? stream.Length : Math.Min(stream.Length, parent.DataOffset + parent.MaxDataSize));
                         if (!string.IsNullOrEmpty(dt) && dt != _DocType)
                         {
                             _DocType = dt;

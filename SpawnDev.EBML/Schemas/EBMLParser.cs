@@ -76,6 +76,16 @@ namespace SpawnDev.EBML.Schemas
         }
         /// <summary>A walk through a document goes no deeper than this. Matroska needs less than ten; elements that may lie in themselves would let a damaged file nest without end.</summary>
         internal const int MaxDepth = 64;
+        /// <summary>
+        /// Reads the DocType at the stream's position. It decides which schema the rest is read by, so a damaged one is refused: with bytes of its neighbours in the name nothing behind it would be found, and nobody would know why.
+        /// </summary>
+        /// <param name="size">What its header names</param>
+        /// <param name="end">Where the element it lies in ends</param>
+        internal static string ReadDocType(Stream stream, long size, long end)
+        {
+            if (size < 0 || size > 256 || size > end - stream.Position) throw new InvalidDataException($"The DocType names {size} bytes, and the EBML header has {Math.Max(0, end - stream.Position)} more.");
+            return stream.ReadEBMLStringASCII((int)size);
+        }
         public static ulong EBMLId { get; } = 0x1A45DFA3;
         public bool IsEBML(Stream stream)
         {
