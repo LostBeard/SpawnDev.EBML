@@ -11,6 +11,9 @@ for n in dlls:
     v = said(z.read(n)); own, _, at = v.partition('+'); print(f'  {n}: {v}')
     if own != version: bad.append(f'{n} says {own}')
     if commit and at and not commit.startswith(at) and not at.startswith(commit): bad.append(f'{n} was built from {at[:8]}, the package names {commit[:8]}')
+for other, wants in set(re.findall(r'<dependency id="(SpawnDev[^"]*)" version="([^"]*)"', spec)):      # the same mistake, seen from the other side: 2026-12-27 a package wanted a SpawnDev.PatchStreams of its own version
+    print(f'  needs {other} {wants}')
+    if wants == version: bad.append(f'it wants {other} {wants}: is that its own version, given with -p:Version=?')
 icon = (re.search(r'<icon>(.*?)</icon>', spec) or [None, None])[1]; pic = hashlib.sha256(z.read(icon.replace('\\', '/'))).hexdigest()[:12] if icon else 'none'
 if pic != 'f3ee4b27be5f': bad.append(f'the icon is {pic}, SpawnDev\'s current one is f3ee4b27be5f')
 if repo:
