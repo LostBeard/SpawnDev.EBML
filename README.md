@@ -71,6 +71,23 @@ Load a custom schema with `parser.ParseSchemas(xml)`.
 
 EBML documents use `SpawnDev.PatchStreams` under the hood, so edits are non-destructive: changing a `Duration`, inserting a `SeekHead`, or rewriting a `Title` does not rewrite the underlying file. When the document is finally written out, only the affected bytes are emitted.
 
+What points to a place in the file is kept right with every edit of a Matroska or WebM document: `SeekHead`, `Cues`, `Position` and `PrevSize` of clusters, and `CRC-32` values. What pointed to something you removed is removed too. A new `Info`, `Tracks`, `Chapters`, `Cues`, `Attachments` or `Tags` gets an entry if the document has a `SeekHead` (none is created unasked).
+
+```csharp
+using var file = File.OpenRead("in.webm");
+var doc = new EBMLParser().ParseDocument(file)!;
+
+doc.DisableDocumentEngines();            // optional: for many edits, do the work once at the end
+doc.First<MasterElement>("/Segment/Info")!.AddString("Title", "My film");
+doc.First<MasterElement>("/Segment")!.AddMaster("Tags");
+doc.EnableDocumentEngines();
+
+using var saved = File.Create("out.webm");
+doc.CopyTo(saved);
+```
+
+To write `Seek` entries yourself: `doc.GetEngine<MatroskaEngine>()!.AutoPopulateSeekDefaultTargets = false`. `doc.Undo()` takes back an edit together with what followed from it.
+
 ## Dependencies
 
 - [`SpawnDev.PatchStreams`](https://www.nuget.org/packages/SpawnDev.PatchStreams) — patch-based stream primitive.

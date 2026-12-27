@@ -25,7 +25,7 @@ namespace SpawnDev.EBML.Engines
                         if (crcEl != null)
                         {
                             count++;
-                            updatedCount += crcEl.UpdateCRC() ? 1 : 0;
+                            updatedCount += Update(crcEl) ? 1 : 0;
                         }
                     }
                     var ancestors = element.GetAncestors(true);
@@ -35,7 +35,7 @@ namespace SpawnDev.EBML.Engines
                         if (crcEl != null)
                         {
                             count++;
-                            updatedCount += crcEl.UpdateCRC() ? 1 : 0;
+                            updatedCount += Update(crcEl) ? 1 : 0;
                         }
                     }
                 }
@@ -43,6 +43,21 @@ namespace SpawnDev.EBML.Engines
                 {
                     Log($"Updated {updatedCount} and Verified {count - updatedCount} CRC-32 values");
                 }
+            }
+        }
+        /// <summary>
+        /// In a damaged file a CRC-32 element, or what it is about, may not be readable: it is left as it is then, and the edit goes on
+        /// </summary>
+        bool Update(CRC32Element crc)
+        {
+            try
+            {
+                return crc.DataSize == 4 && crc.UpdateCRC();
+            }
+            catch (InvalidDataException e)
+            {
+                Log($"CRC-32 not updated: {e.Message}");
+                return false;
             }
         }
     }

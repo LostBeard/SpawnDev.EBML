@@ -74,6 +74,7 @@ namespace SpawnDev.EBML
             // taken mid-edit (before the new patch is marked RestorePoint) becomes
             // a permanent dead end and the document never sees later restore points.
             _LiveStream = Info.Stream;
+            enginesRanAt = _LiveStream.PatchId;
             Stream.RestorePoint = true;
             Stream.OnChanged += _Stream_OnChanged;
             Stream.OnRestorePointsChanged += _Stream_OnRestorePointsChanged;
@@ -111,6 +112,7 @@ namespace SpawnDev.EBML
             _Parser = parser;
             Info.Stream = stream is PatchStream patchStream ? patchStream : new PatchStream(stream);
             _LiveStream = Info.Stream;
+            enginesRanAt = _LiveStream.PatchId;
             LoadEngines();
             Stream.RestorePoint = true;
             Stream.OnChanged += _Stream_OnChanged;
@@ -157,7 +159,9 @@ namespace SpawnDev.EBML
                     throw new Exception("Invalid size");
                 }
                 // create new header . compare new header size to old and add diff to size
-                var elementHeaderStream = EBMLStreamExtensions.CreateEBMLHeader(element.Id, (ulong)newSize);
+                // the size keeps the width it is written in (many files use 8 bytes for all of them, so that an edit moves as little as possible)
+                var sizeWidth = (int)Math.Clamp(element.HeaderSize - EBMLConverter.ToUIntBytes(element.Id).Length, 1, 8);
+                var elementHeaderStream = EBMLStreamExtensions.CreateEBMLHeader(element.Id, (ulong)newSize, sizeWidth);
                 // replace current header with new header
                 _LiveStream.Position = element.Offset;
                 if (Verbose) Console.WriteLine($"-- Replacing header: {InstancePath} {element.DataSize} > {newSize}");
@@ -177,7 +181,8 @@ namespace SpawnDev.EBML
             // Fix headers starting with the changed element and going up the ancestor list
             if (changedElement != this)
             {
-                if (newDataSize < 0)
+                var deleted = newDataSize < 0;
+                if (deleted)
                 {
                     // the element is requesting deletion
                     // new data size is -header size
@@ -191,7 +196,7 @@ namespace SpawnDev.EBML
                 var sizeDiff = newDataSize - changedElement.DataSize;
                 if (sizeDiff != 0)
                 {
-                    if (newDataSize > 0)
+                    if (newDataSize >= 0 && !deleted)
                     {
                         UpdateHeader(changedElement, ref sizeDiff);
                     }
@@ -207,7 +212,18 @@ namespace SpawnDev.EBML
                     }
                 }
             }
-            if (InChange) return;
+            if (InChange)
+            {
+                // a document engine's own change, while the engines handle somebody else's: the engines look once more
+                if (DocumentEnginesRunning)
+                {
+                    ChangeEventBackLog.Add(changedElement);
+                    unhandledChanges++;
+                    _LiveStream.RestorePoint = true;
+                    FindInfo("/EBML/DocTpe").FirstOrDefault();
+                }
+                return;
+            }
             InChange = true;
             try
             {
@@ -284,15 +300,31 @@ namespace SpawnDev.EBML
         /// </summary>
         public void DisableDocumentEngines()
         {
-            DocumentEnginesEnabled = false;
+            enginesEnabled = false;
         }
+        bool enginesEnabled = true;
+        int enginesPaused = 0;
+        string enginesRanAt = "";
+        /// <summary>
+        /// The library's own pause, for an edit that takes several steps. It does not turn on what the caller has turned off.
+        /// </summary>
+        internal void PauseDocumentEngines() => enginesPaused++;
+        internal void ResumeDocumentEngines()
+        {
+            enginesPaused--;
+            if (DocumentEnginesEnabled && unhandledChanges > 0) RunDocumentEngines();
+        }
+        /// <summary>
+        /// The stream that takes the changes. (Stream may be a snapshot of it.)
+        /// </summary>
+        internal PatchStream LiveStream => _LiveStream;
         /// <summary>
         /// Enable the document engines<br/>
         /// </summary>
         /// <param name="runIfChanged"></param>
         public void EnableDocumentEngines(bool runIfChanged = true)
         {
-            DocumentEnginesEnabled = true;
+            enginesEnabled = true;
             if (runIfChanged && unhandledChanges > 0)
             {
                 if (VerboseEngines) Console.WriteLine($"Document engines enabled. Catching up on: {unhandledChanges} unhandled changes");
@@ -300,10 +332,13 @@ namespace SpawnDev.EBML
             }
         }
         /// <summary>
-        /// True if the document engines should run when the document changes
+        /// True if the document engines should run when the document changes. They do, unless DisableDocumentEngines() was called.
         /// </summary>
-        public bool DocumentEnginesEnabled { get; private set; } = false;
-        public bool DocumentEnginesEnabledGlobal { get; private set; } = false;
+        public bool DocumentEnginesEnabled => enginesEnabled && enginesPaused == 0;
+        /// <summary>
+        /// True if this document can run document engines at all
+        /// </summary>
+        public bool DocumentEnginesEnabledGlobal { get; private set; } = true;
         /// <summary>
         /// Returns true if the document engines are running
         /// </summary>
@@ -330,6 +365,7 @@ namespace SpawnDev.EBML
                 return;
             }
             DocumentEnginesRunning = true;
+            var editPatchId = _LiveStream.PatchId;
             if (VerboseEngines) Console.WriteLine($"Running document engines: {DocumentEngines.Values.Count}");
             var sw = Stopwatch.StartNew();
             var iterations = 0;
@@ -367,6 +403,17 @@ namespace SpawnDev.EBML
             }
             finally
             {
+                // The edit, or the edits since the engines last ran, and what the engines did because of them are one step for Undo and Redo:
+                // a state in between, where nothing points to the right place, is no restore point
+                if (_LiveStream.PatchId != editPatchId)
+                {
+                    var changes = unhandledChanges;
+                    _LiveStream.RestorePoint = true;
+                    foreach (var patch in _LiveStream.Patches.SkipWhile(o => o.Id != enginesRanAt && o.Id != editPatchId).SkipWhile(o => o.Id == enginesRanAt).TakeWhile(o => o.Id != _LiveStream.PatchId).Where(o => o.RestorePoint).ToList())
+                        if (patch != _LiveStream.Patches.First()) _LiveStream.SetRestorePoint(patch.Id, false);
+                    unhandledChanges = changes;
+                }
+                enginesRanAt = _LiveStream.PatchId;
                 if (VerboseEngines) Console.WriteLine($"Engines took: {iterations} iterations {sw.Elapsed.Milliseconds} run time");
                 DocumentEnginesRunning = false;
             }

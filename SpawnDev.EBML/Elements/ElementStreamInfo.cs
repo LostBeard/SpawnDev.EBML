@@ -71,7 +71,16 @@ namespace SpawnDev.EBML.Elements
         /// <summary>
         /// Stream patch id
         /// </summary>
-        public PatchStream Stream { get; protected internal set; }
+        public PatchStream Stream
+        {
+            get => _stream;
+            protected internal set
+            {
+                _stream = value;
+                PatchId = value?.PatchId ?? "";
+            }
+        }
+        PatchStream _stream = default!;
         /// <summary>
         /// Create an instance
         /// </summary>
@@ -177,8 +186,8 @@ namespace SpawnDev.EBML.Elements
         /// </summary>
         public ElementStreamInfo FirstAncestor => Ancestors.FirstOrDefault() ?? this;
         /// <summary>
-        /// Stream patch id
+        /// The patch of the stream this information was read from. The stream itself may have gone on since: then this information is out of date.
         /// </summary>
-        public string PatchId => Stream.PatchId;
+        public string PatchId { get; private set; } = "";
     }
 }

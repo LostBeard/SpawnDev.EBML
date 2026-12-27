@@ -53,8 +53,8 @@ namespace SpawnDev.EBML.Schemas
             if (defaultConfig)
             {
                 LoadDefaultSchemas();
-                //RegisterDocumentEngine<EBMLEngine>();
-                //RegisterDocumentEngine<MatroskaEngine>();
+                RegisterDocumentEngine<EBMLEngine>();
+                RegisterDocumentEngine<MatroskaEngine>();
                 // Add default types to use based on DocType
                 // Elements can also be cast to other Element types using Element.As<TElement>()
                 DocumentElementTypes.Add("ebml", new Dictionary<string, Type>

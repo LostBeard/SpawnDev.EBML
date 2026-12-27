@@ -176,12 +176,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public BinaryElement AddBinary(string name, PatchStream? value = null, int atChildIndex = -1)
         {
-            var ret = Add<BinaryElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = value;
+                var ret = Add<BinaryElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = value;
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a binary element
@@ -192,12 +200,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public BinaryElement AddBinary(string name, Stream? value = null, int atChildIndex = -1)
         {
-            var ret = Add<BinaryElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = new PatchStream(value);
+                var ret = Add<BinaryElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = new PatchStream(value);
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a binary element
@@ -208,12 +224,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public BinaryElement AddBinary(string name, byte[]? value = null, int atChildIndex = -1)
         {
-            var ret = Add<BinaryElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.ReplaceData(value);
+                var ret = Add<BinaryElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.ReplaceData(value);
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// AddDate element
@@ -224,12 +248,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public DateElement AddDate(string name, DateTime? value = null, int atChildIndex = -1)
         {
-            var ret = Add<DateElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = value.Value;
+                var ret = Add<DateElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = value.Value;
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a float element
@@ -240,12 +272,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public FloatElement AddFloat(string name, double? value = null, int atChildIndex = -1)
         {
-            var ret = Add<FloatElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = value.Value;
+                var ret = Add<FloatElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = value.Value;
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a uinteger element
@@ -256,12 +296,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public UintElement AddUint(string name, ulong? value = null, int atChildIndex = -1)
         {
-            var ret = Add<UintElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = value.Value;
+                var ret = Add<UintElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = value.Value;
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a integer element
@@ -272,12 +320,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public IntElement AddInt(string name, long? value = null, int atChildIndex = -1)
         {
-            var ret = Add<IntElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = value.Value;
+                var ret = Add<IntElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = value.Value;
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a string or utf-8 element
@@ -288,12 +344,20 @@ namespace SpawnDev.EBML.Elements
         /// <returns></returns>
         public StringElement AddString(string name, string? value = null, int atChildIndex = -1)
         {
-            var ret = Add<StringElement>(name, atChildIndex);
-            if (value != null)
+            Document.PauseDocumentEngines();      // adding it and giving it its value is one edit
+            try
             {
-                ret.Data = value;
+                var ret = Add<StringElement>(name, atChildIndex);
+                if (value != null)
+                {
+                    ret.Data = value;
+                }
+                return ret;
             }
-            return ret;
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Add a master element
@@ -427,29 +491,35 @@ namespace SpawnDev.EBML.Elements
                 }
             }
             var typeIndex = childrenBefore.Count(o => o.Name == name);
-            Document.DisableDocumentEngines();
             if (schemaElement == null) throw new Exception("Element type not found. Verify /EBML/DocType element is set correctly");
-            var newElementStream = EBMLStreamExtensions.CreateEBMLHeader(schemaElement.Id, 0);
-            if (Verbose) Console.WriteLine($"AddingElement: {name},{typeIndex} {destination} {newPos} {newElementStream.Length} {InstancePath}");
-            var newDataSize = DataSize + newElementStream.Length;
-            Stream.Position = newPos;
-            Stream.Insert(newElementStream);
-            // now update all parents headers to reflect the added data
-            DataChanged(this, newDataSize);
-            if (Verbose) Console.WriteLine($"AddedElement: {name},{typeIndex} {destination} {InstancePath}");
-            // Mark the post-insert patch as a restore point so Stream.LatestStable
-            // (used by EBMLDocument.FindInfo) picks up the newly-inserted bytes.
-            // Without this step, LatestStable falls back to the first (empty) patch
-            // on a freshly-created document and no element is ever found.
-            Stream.RestorePoint = true;
-            // Look up the newly-inserted element by (name, per-name-type-index) under this
-            // master. The previous path `",{destination}"` had no element name and always
-            // returned zero results, so `First()` threw and the Add operation crashed.
-            var ret = Find<TElement>($"{name},{typeIndex}").First();
-            if (Verbose) Console.WriteLine($"Added verified: {name},{typeIndex} {destination} {InstancePath}");
-            ret.AfterAdded();
-            Document.EnableDocumentEngines();
-            return ret;
+            Document.PauseDocumentEngines();
+            try
+            {
+                var newElementStream = EBMLStreamExtensions.CreateEBMLHeader(schemaElement.Id, 0);
+                if (Verbose) Console.WriteLine($"AddingElement: {name},{typeIndex} {destination} {newPos} {newElementStream.Length} {InstancePath}");
+                var newDataSize = DataSize + newElementStream.Length;
+                Stream.Position = newPos;
+                Stream.Insert(newElementStream);
+                // now update all parents headers to reflect the added data
+                DataChanged(this, newDataSize);
+                if (Verbose) Console.WriteLine($"AddedElement: {name},{typeIndex} {destination} {InstancePath}");
+                // Mark the post-insert patch as a restore point so Stream.LatestStable
+                // (used by EBMLDocument.FindInfo) picks up the newly-inserted bytes.
+                // Without this step, LatestStable falls back to the first (empty) patch
+                // on a freshly-created document and no element is ever found.
+                Stream.RestorePoint = true;
+                // Look up the newly-inserted element by (name, per-name-type-index) under this
+                // master. The previous path `",{destination}"` had no element name and always
+                // returned zero results, so `First()` threw and the Add operation crashed.
+                var ret = Find<TElement>($"{name},{typeIndex}").First();
+                if (Verbose) Console.WriteLine($"Added verified: {name},{typeIndex} {destination} {InstancePath}");
+                ret.AfterAdded();
+                return ret;
+            }
+            finally
+            {
+                Document.ResumeDocumentEngines();
+            }
         }
         /// <summary>
         /// Get this element's CRC-32 element, optionally creating it if it does not exist<br/>
