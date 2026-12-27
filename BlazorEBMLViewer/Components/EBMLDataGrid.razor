@@ -11,14 +11,20 @@
                 LogicalFilterOperator="LogicalFilterOperator.Or"
                 AllowSorting="true">
     <Columns>
-        <RadzenDataGridColumn Filterable="false" Property="@nameof(BaseElement.Index)" Title="" Width="40px" />
+        <RadzenDataGridColumn Filterable="false" Property="@nameof(BaseElement.Index)" Title="" Width="40px">
+            @* said outright: the table showed the name of the class for this property *@
+            <Template Context="detail">@detail.Index</Template>
+        </RadzenDataGridColumn>
         <RadzenDataGridColumn Sortable="false" Filterable="false" Property="@nameof(BaseElement.Offset)" Title="" Width="40px" />
         <RadzenDataGridColumn Filterable="false" Title="" Width="40px">
             <Template Context="detail">
                 <RadzenIcon Icon="@AppService.GetElementTypeIcon(detail.SchemaElement)"></RadzenIcon>
             </Template>
         </RadzenDataGridColumn>
-        <RadzenDataGridColumn FilterProperty="@nameof(BaseElement.HexId)" SortProperty="@nameof(BaseElement.Id)" Property="@nameof(BaseElement.HexId)" Title="Id" Width="110px" />
+        <RadzenDataGridColumn FilterProperty="@nameof(BaseElement.HexId)" SortProperty="@nameof(BaseElement.Id)" Property="@nameof(BaseElement.HexId)" Title="Id" Width="110px">
+            @* said outright: the table showed the name of the class for this property *@
+            <Template Context="detail">@detail.HexId</Template>
+        </RadzenDataGridColumn>
         <RadzenDataGridColumn Property="@nameof(BaseElement.Name)" Title="Name" Width="150px" />
         <RadzenDataGridColumn Property="@nameof(BaseElement.Type)" Title="Type" Width="110px" />
         <RadzenDataGridColumn Filterable="false" Property="@nameof(BaseElement.DataSize)" Title="Size" Width="110px">

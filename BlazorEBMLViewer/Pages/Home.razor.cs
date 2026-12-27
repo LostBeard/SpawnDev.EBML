@@ -61,10 +61,17 @@ namespace BlazorEBMLViewer.Pages
             StateHasChanged();
             await SetPath(Document);
         }
-        private void Document_OnChanged()
+        bool changeShown = false;
+        /// <summary>
+        /// An edit, an undo or a redo: the page shows it, and whether there is something to undo now. The event may come in the middle of an edit, so not at once.
+        /// </summary>
+        private async void Document_OnChanged()
         {
-            //var element = elements.First();
-            //Console.WriteLine($"VIEW: Document_OnChanged: {elements.Count()} {element.Depth} {element.Name} {element.Path}");
+            if (changeShown) return;
+            changeShown = true;
+            await Task.Delay(1);
+            changeShown = false;
+            StateHasChanged();
         }
         //private void Document_OnElementRemoved(MasterElement masterElement, EBMLElement element)
         //{
@@ -231,6 +238,7 @@ namespace BlazorEBMLViewer.Pages
             var arrayBuffer = await file.ArrayBuffer();
             var fileStream = new ArrayBufferStream(arrayBuffer);
             Document = EBMLSchemaService.Parser.ParseDocument(fileStream, file.Name);
+            if (Document != null) Document.OnChanged += Document_OnChanged;
             MainLayoutService.Title = file.Name;
             ActiveContainer = Document;
             DocumentBusy = false;
@@ -303,6 +311,7 @@ namespace BlazorEBMLViewer.Pages
                 using var arrayBuffer = await f.ArrayBuffer();
                 var fileStream = new ArrayBufferStream(arrayBuffer);
                 Document = EBMLSchemaService.Parser.ParseDocument(fileStream, file.Name);
+                if (Document != null) Document.OnChanged += Document_OnChanged;
                 MainLayoutService.Title = file.Name;
                 ActiveContainer = Document;
                 DocumentBusy = false;

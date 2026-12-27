@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# Run workflow on every push to the master branch
+# Started by hand
 on: workflow_dispatch
 
 jobs:
@@ -11,23 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     # uses GitHub's checkout action to checkout code form the master branch
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
+
+    # the library refers to SpawnDev.PatchStreams, which has to lie beside this repository
+    - name: Get SpawnDev.PatchStreams
+      run: git clone --depth 1 https://github.com/LostBeard/SpawnDev.PatchStreams ../../SpawnDev.PatchStreams/SpawnDev.PatchStreams
     
     # sets up .NET Core SDK
     - name: Setup .NET Core SDK
-      uses: actions/setup-dotnet@v3.0.3
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: 9.0.100-preview.7.24407.12
+        dotnet-version: 10.0.x
 
     # Install dotnet wasm buildtools workload
     - name: Install .NET WASM Build Tools
-      run: dotnet workload install wasm-tools        
+      run: dotnet workload install wasm-tools-net8
 
     # publishes Blazor project to the publish-folder
     - name: Publish .NET Core Project
       run: dotnet publish ./BlazorEBMLViewer/ --nologo -c:Release --output publish
 
-    # changes the base-tag in index.html from '/' to '/SpawnDev.BlazorJS.WebTorrents/' to match GitHub Pages repository subdirectory
+    # changes the base-tag in index.html from '/' to '/SpawnDev.EBML/' to match GitHub Pages repository subdirectory
     - name: Change base-tag in index.html from / to /SpawnDev.EBML/
       run: sed -i 's/<base href="\/"/<base href="\/SpawnDev.EBML\/"/g' publish/wwwroot/index.html
     
